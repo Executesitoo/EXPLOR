@@ -1,0 +1,52 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--a:#8b6cff;--b:#ff5fb0}
+body{margin:0;min-height:100vh;padding:24px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif;color:#fff;text-align:center;background:radial-gradient(circle at 50% 0,var(--a),transparent 60%),radial-gradient(circle at 100% 100%,var(--b),transparent 55%),#0d0b1f}
+input{width:70vw;padding:15px 20px;border-radius:30px;border:1px solid #fff6;background:#0006;color:#fff;font-size:16px}
+.t button{width:36px;height:36px;margin:4px;border-radius:50%;border:2px solid #fff}
+</style><body>
+<svg width="90" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="19" style="fill:var(--a)"/><circle cx="32" cy="32" r="17" fill="#171a4a"/><path d="M42 22 35 35 22 42 29 29Z" fill="#fff"/></svg>
+<h2>¿En qué puedo ayudarte?</h2>
+<form action="https://www.google.com/search"><input name="q" placeholder="Buscar ahora" required></form>
+<div class="t"></div>
+<script>
+const T=[['#8b6cff','#ff5fb0'],['#21c8f6','#3ee8a6'],['#ff7a45','#ffcf4a'],['#00f5d4','#f15bf5'],['#ff3d71','#a855f7']];
+function use([a,b]){const s=document.documentElement.style;s.setProperty('--a',a);s.setProperty('--b',b);try{localStorage.setItem('t',JSON.stringify([a,b]))}catch{}}
+T.forEach(t=>{const x=document.createElement('button');x.style.background=`linear-gradient(135deg,${t[0]},${t[1]})`;x.ariaLabel='Tema';x.onclick=()=>use(t);document.querySelector('.t').append(x)});
+try{const s=JSON.parse(localStorage.getItem('t'));if(s)use(s)}catch{}
+</script>
+<div id="acc"></div>
+<style>#acc{display:flex;flex-direction:column;align-items:center;gap:8px}#acc input{width:60vw;padding:10px 16px}#acc button{padding:10px 22px;border:0;border-radius:20px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}</style>
+<script>
+const box=document.getElementById('acc');
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const make=(tag,props)=>Object.assign(document.createElement(tag),props);
+async function hash(text){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function account(){
+  const users=read('users',{}),name=read('session',''),u=users[name];
+  box.replaceChildren();
+  if(u){
+    box.append(make('p',{textContent:`${u.num===1?'👑 ':''}${name} · ${u.num}EX · Premium`}),
+      make('button',{textContent:'Cerrar sesión',onclick:()=>{save('session','');account()}}));
+    return;
+  }
+  const user=make('input',{placeholder:'Usuario',maxLength:20}),pass=make('input',{placeholder:'Contraseña',type:'password'}),msg=make('p',{});
+  async function enter(create){
+    const n=user.value.trim();
+    if(!n||pass.value.length<4){msg.textContent='Usuario y contraseña de 4 caracteres o más.';return}
+    const exists=Object.hasOwn(users,n);
+    if(create&&exists){msg.textContent='Ese usuario ya existe.';return}
+    const salt=create?String(Math.random()):users[n]?.salt;
+    const h=await hash(salt+pass.value);
+    if(!create&&(!exists||users[n].hash!==h)){msg.textContent='Usuario o contraseña incorrectos.';return}
+    if(create){users[n]={salt,hash:h,num:Object.keys(users).length+1};save('users',users)}
+    save('session',n);account();
+  }
+  box.append(user,pass,make('button',{textContent:'Entrar',onclick:()=>enter(false)}),make('button',{textContent:'Crear cuenta',onclick:()=>enter(true)}),msg);
+}
+account();
+</script>
