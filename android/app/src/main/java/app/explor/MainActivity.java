@@ -2,26 +2,47 @@ package app.explor;
 import android.app.Activity;
 import android.os.Bundle;
 import android.net.Uri;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.*;
 import android.widget.*;
 
 public class MainActivity extends Activity {
     static final String HOME = "file:///android_asset/home.html";
+    static final int BG = Color.rgb(12, 13, 21);
     WebView web; EditText bar;
+
+    int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        LinearLayout root = new LinearLayout(this), top = new LinearLayout(this);
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
+        LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        Button home = new Button(this); home.setText("⌂");
-        Button reload = new Button(this); reload.setText("⟳");
-        bar = new EditText(this); bar.setSingleLine(); bar.setHint("Buscar o escribir dirección");
+        root.setBackgroundColor(BG);
+
+        bar = new EditText(this);
+        bar.setSingleLine();
+        bar.setSelectAllOnFocus(true);
+        bar.setTextSize(14);
+        bar.setTextColor(Color.WHITE);
+        bar.setHintTextColor(Color.GRAY);
+        bar.setHint("Buscar o escribir dirección");
         bar.setImeOptions(EditorInfo.IME_ACTION_GO);
-        top.addView(home, 130, -2);
-        top.addView(bar, new LinearLayout.LayoutParams(0, -2, 1));
-        top.addView(reload, 130, -2);
+        GradientDrawable pill = new GradientDrawable();
+        pill.setColor(Color.rgb(29, 31, 48));
+        pill.setCornerRadius(dp(24));
+        bar.setBackground(pill);
+        bar.setPadding(dp(18), 0, dp(18), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(44));
+        lp.setMargins(dp(12), dp(8), dp(12), dp(8));
+
         web = new WebView(this);
+        web.setBackgroundColor(BG);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.setWebViewClient(new WebViewClient() {
@@ -29,23 +50,40 @@ public class MainActivity extends Activity {
                 String s = r.getUrl().getScheme();
                 return !"http".equals(s) && !"https".equals(s);
             }
-            @Override public void onPageFinished(WebView v, String url) {
-                bar.setText(url.startsWith("file:") ? "" : url);
+            @Override public void doUpdateVisitedHistory(WebView v, String url, boolean reload) {
+                boolean home = url.startsWith("file:");
+                bar.setVisibility(home ? View.GONE : View.VISIBLE);
+                bar.setText(home ? "" : url);
             }
         });
         bar.setOnEditorActionListener((v, id, e) -> { go(bar.getText().toString().trim()); return true; });
-        home.setOnClickListener(v -> web.loadUrl(HOME));
-        reload.setOnClickListener(v -> web.reload());
-        root.addView(top);
+
+        LinearLayout nav = new LinearLayout(this);
+        add(nav, R.drawable.ic_back, "Atrás", () -> { if (web.canGoBack()) web.goBack(); });
+        add(nav, R.drawable.ic_next, "Adelante", () -> { if (web.canGoForward()) web.goForward(); });
+        add(nav, R.drawable.ic_home, "Inicio", () -> web.loadUrl(HOME));
+        add(nav, R.drawable.ic_reload, "Recargar", () -> web.reload());
+
+        root.addView(bar, lp);
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(nav, new LinearLayout.LayoutParams(-1, dp(54)));
         setContentView(root);
         web.loadUrl(HOME);
+    }
+    void add(LinearLayout nav, int icon, String name, Runnable action) {
+        ImageButton b = new ImageButton(this);
+        b.setImageResource(icon);
+        b.setContentDescription(name);
+        b.setBackgroundColor(Color.TRANSPARENT);
+        b.setOnClickListener(v -> action.run());
+        nav.addView(b, new LinearLayout.LayoutParams(0, -1, 1));
     }
     void go(String t) {
         if (t.isEmpty()) return;
         if (t.startsWith("http://") || t.startsWith("https://")) web.loadUrl(t);
         else if (t.contains(".") && !t.contains(" ")) web.loadUrl("https://" + t);
         else web.loadUrl("https://www.google.com/search?q=" + Uri.encode(t));
+        ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(bar.getWindowToken(), 0);
         web.requestFocus();
     }
     @Override public void onBackPressed() {
