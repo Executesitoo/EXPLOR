@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>EXPLOR</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;display:flex;flex-direction:column;padding:0 10px 10px;color:#e8e9f3;background:var(--bg);font:13px Poppins,system-ui,sans-serif;overflow:hidden;user-select:none}
+button,input{font:inherit;color:inherit;border:0;background:none;outline:0}
+button{cursor:pointer;-webkit-app-region:no-drag}
+button:focus-visible,.tab:focus-visible{outline:2px solid var(--a)}
+header{display:flex;align-items:center;gap:8px;height:54px;-webkit-app-region:drag}
+.dots{display:flex;gap:8px;margin:0 12px 0 8px;width:52px}
+.dots button{width:12px;height:12px;border-radius:50%;background:#ff5f57}
+.dots button:nth-child(2){background:#febc2e}.dots button:nth-child(3){background:#28c840}
+.mac .dots button{visibility:hidden}
+.group{display:flex;gap:4px;padding:4px;border-radius:12px;background:#ffffff0d}
+.ib{min-width:28px;height:28px;border-radius:8px;font-size:16px}
+.ib:hover{background:#ffffff18}.ib.on{color:#ffd66b}
+#tabs{display:flex;gap:6px;flex:1;min-width:0;align-self:flex-end;height:44px}
+.tab{display:flex;align-items:center;gap:8px;flex:0 1 160px;min-width:60px;height:38px;padding:0 8px 0 12px;border-radius:12px;background:#ffffff0d;-webkit-app-region:no-drag;cursor:pointer}
+.tab.on{height:44px;border-radius:12px 12px 0 0;background:var(--card);border:1px solid #ffffff26;border-bottom:0}
+.tab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+main{flex:1;display:flex;flex-direction:column;border:1px solid #ffffff26;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 60% 80% at 50% 0,color-mix(in srgb,var(--a) 50%,transparent),transparent),radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--b) 35%,transparent),transparent 55%),var(--bg)}
+nav{display:flex;align-items:center;gap:4px;padding:4px 8px}
+#url{flex:1;height:28px;padding:0 12px;border-radius:8px;user-select:text}
+#url:focus{background:#ffffff12}
+#views{flex:1;position:relative}
+webview,#home{position:absolute;inset:0;width:100%;height:100%}
+webview{background:#fff;visibility:hidden}webview.on{visibility:visible}
+#home{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:50px}
+#home[hidden]{display:none}
+img.logo{width:66px;height:66px;margin-bottom:14px;filter:drop-shadow(0 8px 18px #7b8cff66)}
+p{color:#b9bbcd;font-size:14px}
+h1{font-size:32px;font-weight:600;margin:2px 0 24px}
+form{display:flex;align-items:center;gap:8px;width:min(400px,90%);height:48px;padding:0 6px 0 22px;border:1px solid #ffffff40;border-radius:30px;background:#ffffff0a}
+form:focus-within{border-color:var(--a);box-shadow:0 0 18px var(--b)}
+#q{flex:1;min-width:0;user-select:text}
+#go{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;font-size:18px}
+:root{--bg:#0d0b1f;--card:#211c45;--a:#8b6cff;--b:#ff5fb0}
+#panel{position:fixed;top:54px;right:10px;bottom:10px;width:300px;z-index:10;display:flex;flex-direction:column;gap:10px;padding:16px;overflow:auto;background:var(--card);border:1px solid var(--a);border-radius:14px}
+#panel .x{align-self:flex-end}#panel h2{font-size:15px}#panel p{font-size:12px}
+#panel input:not([type=color]){padding:8px 12px;border-radius:10px;background:#ffffff14;user-select:text}
+.pill{padding:8px 10px;border-radius:10px;background:#ffffff1c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row{display:flex;gap:8px;align-items:center}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;user-select:text;overflow-wrap:anywhere}
+.badge{margin-left:6px;padding:1px 7px;border-radius:9px;font-size:10px;color:#221500;background:linear-gradient(135deg,#ffe58a,#ffab2e)}
+</style></head><body>
+<header>
+ <div class="dots"><button data-w="close" aria-label="Cerrar"></button><button data-w="min" aria-label="Minimizar"></button><button data-w="max" aria-label="Maximizar"></button></div>
+ <div id="tabs"></div>
+ <div class="group"><button class="ib" id="b-chat" title="Chat">💬</button><button class="ib" id="b-estilo" title="Temas e iconos">🎨</button><button class="ib" id="b-cuenta" title="Cuenta">👤</button></div>
+ <div class="group"><button class="ib" id="marks" title="Ver marcadores">☰</button></div>
+ <div class="group"><button class="ib" data-w="downloads" title="Abrir descargas">⤓</button></div>
+ <div class="group"><button class="ib" id="add" title="Nueva pestaña">＋</button><button class="ib" data-w="new" title="Nueva ventana">⧉</button></div>
+</header>
+<main>
+ <nav>
+  <button class="ib" id="back" title="Atrás">‹</button><button class="ib" id="fwd" title="Adelante">›</button>
+  <button class="ib" id="share" title="Copiar enlace">⇪</button><button class="ib" id="reload" title="Recargar">⟳</button>
+  <input id="url" aria-label="Dirección" spellcheck="false">
+  <button class="ib" id="star" title="Guardar marcador">★</button>
+ </nav>
+ <div id="views">
+  <div id="home">
+   <img class="logo" alt="Logo">
+   <p>Qué alegría verte en EXPLOR</p>
+   <h1>¿En qué puedo ayudarte?</h1>
+   <form id="search"><input id="q" placeholder="Buscar ahora" aria-label="Buscar"><button type="button" class="ib" data-go="https://lens.google.com" title="Buscar con imagen">◎</button><button id="go" title="Buscar">➜</button></form>
+  </div>
+ </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let tabs = [], cur, marks = JSON.parse(localStorage.getItem('marks') || '[]');
+if (explor.mac) document.body.className = 'mac';
+
+function toUrl(t) {
+  t = t.trim();
+  if (/^https?:\/\//i.test(t)) return t;
+  if (/^(localhost(:\d+)?|[^\s\/]+\.[a-z]{2,})(\/\S*)?$/i.test(t)) return 'https://' + t;
+  return 'https://www.google.com/search?q=' + encodeURIComponent(t);
+}
+function newTab(url) {
+  const t = { title: 'Nueva pestaña', url: '', view: null };
+  tabs.push(t); cur = t;
+  url ? load(url) : (render(), $('q').focus());
+}
+function load(url) {
+  const t = cur; t.url = url; t.title = url;
+  if (t.view) t.view.loadURL(url).catch(() => {});
+  else {
+    const v = t.view = document.createElement('webview');
+    v.setAttribute('allowpopups', ''); v.src = url;
+    v.addEventListener('page-title-updated', e => { t.title = e.title; render(); });
+    const nav = e => { if (e.isMainFrame === false) return; t.url = e.url; render(); };
+    v.addEventListener('did-navigate', nav);
+    v.addEventListener('did-navigate-in-page', nav);
+    $('views').append(v);
+  }
+  render();
+}
+function close(t) {
+  const i = tabs.indexOf(t);
+  t.view?.remove(); tabs.splice(i, 1);
+  if (!tabs.length) return newTab();
+  if (cur === t) cur = tabs[Math.max(0, i - 1)];
+  render();
+}
+function render() {
+  $('tabs').replaceChildren(...tabs.map(t => {
+    const d = document.createElement('div'), s = document.createElement('span'), x = document.createElement('button');
+    d.className = 'tab' + (t === cur ? ' on' : ''); d.tabIndex = 0;
+    s.textContent = t.title; x.textContent = '✕'; x.title = 'Cerrar pestaña';
+    d.onclick = () => { cur = t; render(); };
+    x.onclick = e => { e.stopPropagation(); close(t); };
+    d.append('◍', s, x); return d;
+  }));
+  tabs.forEach(t => t.view?.classList.toggle('on', t === cur));
+  $('home').hidden = !!cur.view;
+  if (document.activeElement !== $('url')) $('url').value = cur.url;
+  $('star').classList.toggle('on', marks.some(m => m.url === cur.url));
+}
+// canGoBack solo funciona cuando el webview ya está listo
+const act = f => { try { cur.view && f(cur.view); } catch {} };
+$('back').onclick = () => act(v => v.canGoBack() && v.goBack());
+$('fwd').onclick = () => act(v => v.canGoForward() && v.goForward());
+$('reload').onclick = () => act(v => v.reload());
+$('share').onclick = () => cur.url && explor.copy(cur.url);
+$('add').onclick = () => newTab();
+$('star').onclick = () => {
+  if (!cur.url) return;
+  const i = marks.findIndex(m => m.url === cur.url);
+  i < 0 ? marks.push({ url: cur.url, title: cur.title }) : marks.splice(i, 1);
+  localStorage.setItem('marks', JSON.stringify(marks)); render();
+};
+$('marks').onclick = () => {
+  const list = marks.length ? marks.map((m, i) => `${i + 1}. ${m.title}`) : ['Aún no hay marcadores. Guarda uno con ★'];
+  let box = $('list');
+  if (box) return box.remove();
+  box = document.createElement('div'); box.id = 'list';
+  box.style.cssText = 'position:fixed;top:54px;right:16px;z-index:9;width:280px;padding:8px;border-radius:12px;background:var(--card);border:1px solid #ffffff26';
+  list.forEach((text, i) => {
+    const b = document.createElement('button');
+    b.textContent = text; b.style.cssText = 'display:block;width:100%;text-align:left;padding:6px';
+    b.onclick = () => { if (marks[i]) load(marks[i].url); box.remove(); };
+    box.append(b);
+  });
+  document.body.append(box);
+};
+document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => explor.win(b.dataset.w));
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => load(b.dataset.go));
+$('search').onsubmit = e => { e.preventDefault(); if ($('q').value.trim()) { load(toUrl($('q').value)); $('q').value = ''; } };
+$('url').onkeydown = e => { if (e.key === 'Enter' && e.target.value.trim()) { e.target.blur(); load(toUrl(e.target.value)); } };
+explor.onCmd((c, arg) => ({
+  open: () => newTab(arg), nueva: () => newTab(), cerrar: () => close(cur),
+  recargar: () => $('reload').onclick(), direccion: () => $('url').select()
+})[c]());
+newTab();
+</script><script src="extra.js"></script></body></html>
