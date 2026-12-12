@@ -14,7 +14,7 @@ header{display:flex;align-items:center;gap:8px;height:54px;-webkit-app-region:dr
 .dots button:nth-child(2){background:#febc2e}.dots button:nth-child(3){background:#28c840}
 .mac .dots button{visibility:hidden}
 .group{display:flex;gap:4px;padding:4px;border-radius:12px;background:#ffffff0d}
-.ib{min-width:28px;height:28px;border-radius:8px;font-size:16px}
+.ib{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:8px;font-size:16px}
 .ib:hover{background:#ffffff18}.ib.on{color:#ffd66b}
 #tabs{display:flex;gap:6px;flex:1;min-width:0;align-self:flex-end;height:44px}
 .tab{display:flex;align-items:center;gap:8px;flex:0 1 160px;min-width:60px;height:38px;padding:0 8px 0 12px;border-radius:12px;background:#ffffff0d;-webkit-app-region:no-drag;cursor:pointer}
@@ -48,7 +48,7 @@ form:focus-within{border-color:var(--a);box-shadow:0 0 18px var(--b)}
 <header>
  <div class="dots"><button data-w="close" aria-label="Cerrar"></button><button data-w="min" aria-label="Minimizar"></button><button data-w="max" aria-label="Maximizar"></button></div>
  <div id="tabs"></div>
- <div class="group"><button class="ib" id="b-chat" title="Chat">💬</button><button class="ib" id="b-estilo" title="Temas e iconos">🎨</button><button class="ib" id="b-cuenta" title="Cuenta">👤</button></div>
+ <div class="group"><button class="ib" id="b-chat" title="Chat"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4Z"/></svg></button><button class="ib" id="b-estilo" title="Temas e iconos"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10M16 6v4M8 14v4"/></svg></button><button class="ib" id="b-cuenta" title="Cuenta"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c1-8 15-8 16 0"/></svg></button></div>
  <div class="group"><button class="ib" id="marks" title="Ver marcadores">☰</button></div>
  <div class="group"><button class="ib" data-w="downloads" title="Abrir descargas">⤓</button></div>
  <div class="group"><button class="ib" id="add" title="Nueva pestaña">＋</button><button class="ib" data-w="new" title="Nueva ventana">⧉</button></div>
@@ -113,7 +113,7 @@ function render() {
     s.textContent = t.title; x.textContent = '✕'; x.title = 'Cerrar pestaña';
     d.onclick = () => { cur = t; render(); };
     x.onclick = e => { e.stopPropagation(); close(t); };
-    d.append('◍', s, x); return d;
+    const im = document.createElement('img'); im.width = 16; im.alt = ''; im.src = document.querySelector('.logo').src || 'build/icon.png'; d.append(im, s, x); return d;
   }));
   tabs.forEach(t => t.view?.classList.toggle('on', t === cur));
   $('home').hidden = !!cur.view;

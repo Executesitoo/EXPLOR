@@ -20,27 +20,39 @@ const THEMES = [ // nombre, fondo, superficie, acento 1, acento 2, es premium
   ['Oro', '#141005', '#2e2611', '#ffd56b', '#ff9f1c', 1],
   ['Cereza', '#1a0610', '#3a0f24', '#ff3d71', '#a855f7', 1]
 ];
-const ICONS = [['🧭'], ['🌍'], ['🚀', 1], ['🐱', 1], ['💎', 1], ['🔥', 1]];
+// Iconos propios en SVG: [nombre, dibujo, es premium]
+const W = 'fill="#fff"', D = 'fill="#171a4a"';
+const ICONS = [
+  ['Brújula', `<circle cx="32" cy="32" r="17" ${D}/><path d="M42 22 35 35 22 42 29 29Z" ${W}/>`],
+  ['Planeta', `<circle cx="32" cy="32" r="13" ${D}/><ellipse cx="32" cy="32" rx="23" ry="7" transform="rotate(-25 32 32)" fill="none" stroke="#fff" stroke-width="3.5"/>`],
+  ['Cohete', `<path d="M32 10C42 18 43 32 39 43H25C21 32 22 18 32 10Z" ${W}/><circle cx="32" cy="26" r="5" ${D}/><path d="M25 34 17 48 26 44ZM39 34 47 48 38 44ZM28 46 32 56 36 46Z" ${D}/>`, 1],
+  ['Gato', `<path d="M15 14 26 22H38L49 14V36C49 46 41 52 32 52S15 46 15 36Z" ${D}/><path d="M22 33 28 36 22 38ZM42 33 36 36 42 38ZM29 42H35L32 45Z" ${W}/>`, 1],
+  ['Diamante', `<path d="M19 16H45L55 28 32 52 9 28Z" ${W}/><path d="M9 28H55M19 16 26 28 32 52 38 28 45 16M26 28 32 16 38 28" fill="none" stroke="#171a4a" stroke-width="2.5"/>`, 1],
+  ['Rayo', `<circle cx="32" cy="32" r="21" ${D}/><path d="M36 13 19 36H30L27 51 45 27H34Z" ${W}/>`, 1]
+];
+const svg = (name, c1, c2) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="19" fill="url(#g)"/>${(ICONS.find(i => i[0] === name) || ICONS[0])[1]}</svg>`);
+const colors = () => ['--a', '--b'].map(v => getComputedStyle(document.body).getPropertyValue(v).trim());
 
 function theme(t) {
   ['bg', 'card', 'a', 'b'].forEach((k, i) => document.body.style.setProperty('--' + k, t[i + 1]));
 }
-function icon(e) {
-  const c = el('canvas', { width: 256, height: 256 }), x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 256, 256);
-  const css = getComputedStyle(document.body);
-  g.addColorStop(0, css.getPropertyValue('--a')); g.addColorStop(1, css.getPropertyValue('--b'));
-  x.fillStyle = g; x.beginPath(); x.roundRect(8, 8, 240, 240, 76); x.fill();
-  x.font = '140px "Segoe UI Emoji", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText(e, 128, 140);
-  const url = c.toDataURL();
-  document.querySelector('.logo').src = url; explor.icon(url);
+function icon(name) {
+  const img = new Image();
+  img.onload = () => {
+    const c = el('canvas', { width: 256, height: 256 });
+    c.getContext('2d').drawImage(img, 0, 0, 256, 256);
+    explor.icon(c.toDataURL());
+  };
+  img.src = svg(name, ...colors());
+  document.querySelector('.logo').src = img.src;
+  document.getElementById('b-cuenta').replaceChildren(el('img', { src: img.src, width: 22, alt: '' }));
+  render(); // las pestañas usan el mismo icono
 }
 function apply() {
-  let t = get('theme', THEMES[0]), i = get('icon', '🧭');
+  let t = get('theme', THEMES[0]), i = get('icon', 'Brújula');
   if (!premium()) {
     if (!THEMES.some(x => !x[5] && x[0] === t[0])) t = THEMES[0];
-    if (!ICONS.some(x => !x[1] && x[0] === i)) i = '🧭';
+    if (!ICONS.some(x => !x[2] && x[0] === i)) i = 'Brújula';
   }
   theme(t); icon(i);
 }
@@ -65,13 +77,18 @@ const VIEWS = {
       b.style.background = `linear-gradient(135deg,${t[3]},${t[4]})`; return b;
     })));
     title('Icono');
-    panel.append(el('div', { className: 'grid' }, ...ICONS.map(([e, p]) => btn(e + (p ? ' ★' : ''), pick(p, () => put('icon', e))))));
+    panel.append(el('div', { className: 'grid' }, ...ICONS.map(([name, , p]) => {
+      const x = btn('', pick(p, () => put('icon', name)));
+      x.append(el('img', { src: svg(name, ...colors()), width: 44, alt: '' }), el('div', { textContent: name + (p ? ' ★' : '') }));
+      return x;
+    })));
     title('Tu propio tema ★');
     const a = el('input', { type: 'color', value: '#8b6cff' }), b = el('input', { type: 'color', value: '#ff5fb0' });
     panel.append(el('div', { className: 'row' }, a, b, btn('Aplicar', pick(1, () => put('theme', ['Propio', '#0d0d18', '#232338', a.value, b.value, 1])))));
   },
   cuenta() {
     title('Cuenta');
+    panel.append(el('img', { src: document.querySelector('.logo').src, width: 72, alt: '' }));
     const users = get('users', {}), name = get('session', ''), u = me();
     if (u) {
       panel.append(el('p', { textContent: `${name} · código ${u.num}EX · plan ${premium() ? 'Premium' : 'gratis'}` }),
@@ -107,12 +124,12 @@ const VIEWS = {
     const u = me(), name = get('session', '');
     if (!u) return panel.append(el('p', { textContent: 'Entra en tu cuenta para chatear.' }), btn('Ir a mi cuenta', () => show('cuenta')));
     const list = el('div', { id: 'msgs' }, ...get('chat', []).map(m => el('div', {},
-      el('b', { textContent: m.code ? `${m.user} (${m.code})` : m.user }), m.premium ? el('span', { className: 'badge', textContent: '★ Premium' }) : '',
+      el('img', { src: svg(m.icon, ...colors()), width: 20, alt: '' }), ' ', el('b', { textContent: m.code ? `${m.user} (${m.code})` : m.user }), m.premium ? el('span', { className: 'badge', textContent: '★ Premium' }) : '',
       el('div', { textContent: m.text }))));
     const input = el('input', { placeholder: 'Escribe un mensaje', maxLength: 300 });
     input.onkeydown = e => {
       if (e.key !== 'Enter' || !input.value.trim()) return;
-      put('chat', [...get('chat', []), { user: name, code: u.num + 'EX', premium: premium(), text: input.value.trim() }].slice(-100));
+      put('chat', [...get('chat', []), { user: name, icon: get('icon', 'Brújula'), code: u.num + 'EX', premium: premium(), text: input.value.trim() }].slice(-100));
       show('chat');
     };
     panel.append(list, input); list.scrollTop = list.scrollHeight; input.focus();
