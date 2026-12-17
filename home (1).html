@@ -1,0 +1,134 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--a:#8b6cff;--b:#ff5fb0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{height:100vh;overflow:hidden;font-family:Poppins,sans-serif;color:#fff;background:#0c0d15}
+body::before{content:"";position:fixed;inset:-20% -30% 30%;background:radial-gradient(ellipse 35% 55% at 50% 35%,color-mix(in srgb,var(--a) 55%,transparent),transparent),radial-gradient(ellipse 30% 30% at 75% 75%,color-mix(in srgb,var(--b) 30%,transparent),transparent)}
+header{position:relative;display:flex;justify-content:flex-end;gap:10px;padding:16px}
+header button{width:44px;height:44px;border-radius:14px;border:1px solid #ffffff24;background:#ffffff0f}
+header svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+main{position:relative;display:flex;flex-direction:column;align-items:center;padding:9vh 22px 0;text-align:center}
+.logo{width:92px;height:92px;border-radius:28px;background:linear-gradient(135deg,#fff,var(--a) 55%,var(--b));box-shadow:0 16px 45px color-mix(in srgb,var(--a) 60%,transparent);display:grid;place-items:center;margin-bottom:26px}
+main p{color:#b9bbcd;font-size:14px}h1{font-size:29px;line-height:1.25;margin:4px 0 30px}
+form{display:flex;width:100%;max-width:420px;height:60px;padding:7px 7px 7px 22px;border-radius:32px;border:1px solid #ffffff38;background:#ffffff0d}
+form input{flex:1;min-width:0;border:0;outline:0;background:none;color:#fff;font:15px Poppins,sans-serif}
+form button{width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111;font-size:20px}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:75vh;overflow:auto;padding:22px;border-radius:26px 26px 0 0;background:#1b1d2e;border-top:1px solid var(--a);text-align:center;transform:translateY(105%);transition:transform .25s}
+.sheet.on{transform:none}.sheet h2{font-size:17px;margin-bottom:14px}
+.t button{width:46px;height:46px;margin:5px;border-radius:50%;border:2px solid #fff}
+#acc{display:flex;flex-direction:column;align-items:center;gap:10px}
+#acc input{width:100%;padding:13px 18px;border-radius:14px;border:1px solid #ffffff30;background:#0004;color:#fff;font:14px Poppins,sans-serif}
+#acc button{width:100%;padding:13px;border:0;border-radius:14px;color:#fff;font:600 14px Poppins,sans-serif;background:linear-gradient(135deg,var(--a),var(--b))}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+@media (min-width:700px){main{max-width:720px;margin:0 auto;padding-top:14vh}form{max-width:560px;margin:0 auto}h2{font-size:22px}.t button{width:52px;height:52px}.sheet{max-width:520px;left:auto;right:24px;bottom:auto;top:76px;border-radius:22px;border:1px solid var(--a)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}header,main{z-index:1}.sheet{z-index:3}.fxb{padding:10px 16px;margin:4px;border-radius:20px;border:1px solid #fff8;color:#fff;font:600 13px Poppins,sans-serif;text-shadow:0 1px 3px #0008}
+</style><body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<header>
+<button aria-label="Temas" onclick="sheet('themes')"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9M16 5v6M8 13v6"/></svg></button>
+<button aria-label="Cuenta" onclick="sheet('account')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-8 15-8 16 0"/></svg></button>
+</header>
+<main>
+<div class="logo"><svg width="56" viewBox="12 12 40 40"><circle cx="32" cy="32" r="17" fill="#171a4a"/><path d="M42 22 35 35 22 42 29 29Z" fill="#fff"/></svg></div>
+<p>Qué alegría verte en EXPLOR</p><h1>¿En qué puedo<br>ayudarte?</h1>
+<form action="https://www.google.com/search"><input name="q" placeholder="Buscar ahora" aria-label="Buscar" required><button aria-label="Buscar">➜</button></form>
+</main>
+<section class="sheet" id="themes"><h2>Temas</h2><div class="t"></div><h2>Especiales</h2><div id="fxs"></div></section>
+<section class="sheet" id="account"><h2>Cuenta</h2><div id="acc"></div></section>
+<script>
+const T=[['#8b6cff','#ff5fb0'],['#21c8f6','#3ee8a6'],['#ff7a45','#ffcf4a'],['#00f5d4','#f15bf5'],['#ff3d71','#a855f7'],['#2ee59d','#a3e635'],['#ff4d2e','#ffb300'],['#8fe3ff','#b69cff'],['#ff9ecb','#ffd1a6'],['#4f7cff','#9b5cff'],['#7bd957','#3fbfa0'],['#c15bff','#38bdf8'],['#ff6bd6','#6bd8ff'],['#e8b96a','#d9776b'],['#5eead4','#fde68a']];
+function use([a,b]){const s=document.documentElement.style;s.setProperty('--a',a);s.setProperty('--b',b);try{localStorage.setItem('t',JSON.stringify([a,b]))}catch{}}
+T.forEach(t=>{const x=document.createElement('button');x.style.background=`linear-gradient(135deg,${t[0]},${t[1]})`;x.ariaLabel='Tema';x.onclick=()=>use(t);document.querySelector('.t').append(x)});
+try{const s=JSON.parse(localStorage.getItem('t'));if(s)use(s)}catch{}
+function sheet(id){document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('on',s.id===id&&!s.classList.contains('on')))}
+</script>
+<script>
+const box=document.getElementById('acc');
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const make=(tag,props)=>Object.assign(document.createElement(tag),props);
+async function hash(text){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function account(){
+  const users=read('users',{}),name=read('session',''),u=users[name];
+  box.replaceChildren();
+  if(u){
+    box.append(make('p',{textContent:`${u.num===1?'👑 ':''}${name} · ${u.num}EX · Premium`}),
+      make('button',{textContent:'Cerrar sesión',onclick:()=>{save('session','');account()}}));
+    return;
+  }
+  const user=make('input',{placeholder:'Usuario',maxLength:20}),pass=make('input',{placeholder:'Contraseña',type:'password'}),msg=make('p',{});
+  async function enter(create){
+    const n=user.value.trim();
+    if(!n||pass.value.length<4){msg.textContent='Usuario y contraseña de 4 caracteres o más.';return}
+    const exists=Object.hasOwn(users,n);
+    if(create&&exists){msg.textContent='Ese usuario ya existe.';return}
+    const salt=create?String(Math.random()):users[n]?.salt;
+    const h=await hash(salt+pass.value);
+    if(!create&&(!exists||users[n].hash!==h)){msg.textContent='Usuario o contraseña incorrectos.';return}
+    if(create){users[n]={salt,hash:h,num:Object.keys(users).length+1};save('users',users)}
+    save('session',n);account();
+  }
+  box.append(user,pass,make('button',{textContent:'Entrar',onclick:()=>enter(false)}),make('button',{textContent:'Crear cuenta',onclick:()=>enter(true)}),msg);
+}
+account();
+</script>
+<script>
+// Temas especiales con efectos animados (pétalos, nieve, estrellas...)
+const FX={
+  sakura:{name:'Sakura',theme:['#ff9ecb','#ffd1a6'],n:34,size:[7,15],vy:[.5,1.3],vx:[-.35,-.1],sway:.7,colors:['#ffb7d5','#ff8fb8','#ffd9e8']},
+  nieve:{name:'Nieve',theme:['#8fe3ff','#b69cff'],n:60,size:[1.5,4],vy:[.4,1.2],vx:[-.2,.2],sway:.5,colors:['#ffffff','#dff4ff']},
+  estrellas:{name:'Estrellas',theme:['#4f7cff','#9b5cff'],n:50,size:[2,6],vy:[0,0],vx:[0,0],sway:0,colors:['#ffffff','#ffe9a8','#cfe0ff']},
+  burbujas:{name:'Burbujas',theme:['#21c8f6','#3ee8a6'],n:26,size:[6,20],vy:[-1.1,-.4],vx:[-.1,.1],sway:.6,colors:['#bff3ff','#c8ffe9']},
+  luciernagas:{name:'Luciérnagas',theme:['#7bd957','#3fbfa0'],n:32,size:[2,4.5],vy:[-.3,.3],vx:[-.3,.3],sway:.4,colors:['#f4ff8a','#b8ff7a']},
+  lluvia:{name:'Lluvia',theme:['#4f7cff','#38bdf8'],n:70,size:[10,18],vy:[6,10],vx:[-1.6,-1],sway:0,colors:['#a9cfff','#8fd3ff']}
+};
+const cv=document.getElementById('fx'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let fxName=null,ps=[],raf=0,tick=0,W=0,H=0;
+const rnd=([a,b])=>a+Math.random()*(b-a);
+function spawn(f,top){
+  return{x:Math.random()*W,y:top?-20:Math.random()*H,s:rnd(f.size),vx:rnd(f.vx),vy:rnd(f.vy),r:Math.random()*6.28,vr:(Math.random()-.5)*.04,ph:Math.random()*6.28,c:f.colors[Math.random()*f.colors.length|0],flower:Math.random()<.4};
+}
+function petal(p){cx.beginPath();cx.ellipse(0,0,p.s,p.s*.55,0,0,6.28);cx.fill()}
+function bloom(p){for(let i=0;i<5;i++){cx.rotate(1.2566);cx.beginPath();cx.ellipse(p.s*.5,0,p.s*.5,p.s*.28,0,0,6.28);cx.fill()}cx.fillStyle='#ffe27a';cx.beginPath();cx.arc(0,0,p.s*.16,0,6.28);cx.fill()}
+function draw(p){
+  cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.strokeStyle=p.c;
+  if(fxName==='sakura'){cx.globalAlpha=.85;p.flower?bloom(p):petal(p)}
+  else if(fxName==='estrellas'){cx.globalAlpha=.4+.6*Math.abs(Math.sin(p.ph+tick*.02));cx.beginPath();cx.moveTo(0,-p.s);cx.quadraticCurveTo(0,0,p.s,0);cx.quadraticCurveTo(0,0,0,p.s);cx.quadraticCurveTo(0,0,-p.s,0);cx.quadraticCurveTo(0,0,0,-p.s);cx.fill()}
+  else if(fxName==='burbujas'){cx.globalAlpha=.7;cx.lineWidth=1.5;cx.beginPath();cx.arc(0,0,p.s,0,6.28);cx.stroke();cx.globalAlpha=.5;cx.beginPath();cx.arc(-p.s*.35,-p.s*.35,p.s*.2,0,6.28);cx.fill()}
+  else if(fxName==='luciernagas'){cx.globalAlpha=.3+.7*Math.abs(Math.sin(p.ph+tick*.03));cx.shadowColor=p.c;cx.shadowBlur=14;cx.beginPath();cx.arc(0,0,p.s,0,6.28);cx.fill()}
+  else if(fxName==='lluvia'){cx.globalAlpha=.55;cx.lineWidth=1.3;cx.rotate(-p.r);cx.beginPath();cx.moveTo(0,0);cx.lineTo(p.vx*1.6,p.s);cx.stroke()}
+  else{cx.globalAlpha=.85;cx.beginPath();cx.arc(0,0,p.s,0,6.28);cx.fill()}
+  cx.restore();
+}
+function frame(){
+  tick++;cx.clearRect(0,0,W,H);const f=FX[fxName];
+  for(const p of ps){
+    p.ph+=.02;p.x+=p.vx+Math.sin(p.ph)*f.sway;p.y+=p.vy;p.r+=p.vr;
+    if(fxName==='luciernagas'){p.vx+=(Math.random()-.5)*.05;p.vy+=(Math.random()-.5)*.05}
+    if(p.y>H+30){p.y=-20;p.x=Math.random()*W}else if(p.y<-30){p.y=H+20;p.x=Math.random()*W}
+    if(p.x<-30)p.x=W+20;else if(p.x>W+30)p.x=-20;
+    draw(p);
+  }
+  if(!still&&!document.hidden)raf=requestAnimationFrame(frame);
+}
+function setFx(name){
+  cancelAnimationFrame(raf);fxName=name;cx.clearRect(0,0,cv.width,cv.height);
+  try{name?localStorage.setItem('fx',name):localStorage.removeItem('fx')}catch{}
+  if(!name)return;
+  const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  ps=Array.from({length:FX[name].n},()=>spawn(FX[name],false));frame();
+}
+const _use=use;use=t=>{setFx(null);_use(t)};
+for(const[k,f]of Object.entries(FX)){
+  const b=document.createElement('button');b.className='fxb';b.textContent=f.name;
+  b.style.background=`linear-gradient(135deg,${f.theme[0]},${f.theme[1]})`;
+  b.onclick=()=>{_use(f.theme);setFx(k)};document.getElementById('fxs').append(b);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fxName&&!still){cancelAnimationFrame(raf);frame()}});
+addEventListener('resize',()=>{if(fxName)setFx(fxName)});
+try{const s=localStorage.getItem('fx');if(FX[s])setFx(s)}catch{}
+</script>
