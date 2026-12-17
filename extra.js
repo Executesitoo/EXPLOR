@@ -3,7 +3,7 @@ const get = (k, d) => JSON.parse(localStorage.getItem(k) || 'null') ?? d;
 const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const me = () => get('users', {})[get('session', '')];
-const premium = () => me()?.num === 1 || !!me()?.key;
+const premium = () => true; // Premium para todos
 // Cada cuenta recibe un código en orden: 1EX, 2EX, 3EX... 1EX es Premium y el resto lo activa con un código
 const nextNum = users => Math.max(0, ...Object.values(users).map(u => u.num || 0)) + 1;
 {
@@ -12,13 +12,23 @@ const nextNum = users => Math.max(0, ...Object.values(users).map(u => u.num || 0
   put('users', users);
 }
 
-const THEMES = [ // nombre, fondo, superficie, acento 1, acento 2, es premium
+const THEMES = [ // nombre, fondo, superficie, acento 1, acento 2
   ['Aurora', '#0d0b1f', '#211c45', '#8b6cff', '#ff5fb0'],
   ['Océano', '#04141f', '#0d2c40', '#21c8f6', '#3ee8a6'],
-  ['Atardecer', '#1d0b14', '#3d1728', '#ff7a45', '#ffcf4a', 1],
-  ['Neón', '#07060f', '#1a1035', '#00f5d4', '#f15bf5', 1],
-  ['Oro', '#141005', '#2e2611', '#ffd56b', '#ff9f1c', 1],
-  ['Cereza', '#1a0610', '#3a0f24', '#ff3d71', '#a855f7', 1]
+  ['Atardecer', '#1d0b14', '#3d1728', '#ff7a45', '#ffcf4a'],
+  ['Neón', '#07060f', '#1a1035', '#00f5d4', '#f15bf5'],
+  ['Oro', '#141005', '#2e2611', '#ffd56b', '#ff9f1c'],
+  ['Cereza', '#1a0610', '#3a0f24', '#ff3d71', '#a855f7'],
+  ['Esmeralda', '#03140d', '#0b3326', '#2ee59d', '#a3e635'],
+  ['Lava', '#180604', '#3a1208', '#ff4d2e', '#ffb300'],
+  ['Hielo', '#06121c', '#14303f', '#8fe3ff', '#b69cff'],
+  ['Sakura', '#190b14', '#3b1a2d', '#ff9ecb', '#ffd1a6'],
+  ['Medianoche', '#05060f', '#141a3d', '#4f7cff', '#9b5cff'],
+  ['Bosque', '#07110a', '#16301c', '#7bd957', '#3fbfa0'],
+  ['Galaxia', '#0a0614', '#2a1052', '#c15bff', '#38bdf8'],
+  ['Caramelo', '#190a10', '#3a1830', '#ff6bd6', '#6bd8ff'],
+  ['Arena', '#15110a', '#33291a', '#e8b96a', '#d9776b'],
+  ['Menta', '#04161a', '#0f3a3f', '#5eead4', '#fde68a']
 ];
 // Iconos propios en SVG: [nombre, dibujo, es premium]
 const W = 'fill="#fff"', D = 'fill="#171a4a"';
@@ -28,8 +38,10 @@ const ICONS = [
   ['Cohete', `<path d="M32 10C42 18 43 32 39 43H25C21 32 22 18 32 10Z" ${W}/><circle cx="32" cy="26" r="5" ${D}/><path d="M25 34 17 48 26 44ZM39 34 47 48 38 44ZM28 46 32 56 36 46Z" ${D}/>`, 1],
   ['Gato', `<path d="M15 14 26 22H38L49 14V36C49 46 41 52 32 52S15 46 15 36Z" ${D}/><path d="M22 33 28 36 22 38ZM42 33 36 36 42 38ZM29 42H35L32 45Z" ${W}/>`, 1],
   ['Diamante', `<path d="M19 16H45L55 28 32 52 9 28Z" ${W}/><path d="M9 28H55M19 16 26 28 32 52 38 28 45 16M26 28 32 16 38 28" fill="none" stroke="#171a4a" stroke-width="2.5"/>`, 1],
-  ['Rayo', `<circle cx="32" cy="32" r="21" ${D}/><path d="M36 13 19 36H30L27 51 45 27H34Z" ${W}/>`, 1]
+  ['Rayo', `<circle cx="32" cy="32" r="21" ${D}/><path d="M36 13 19 36H30L27 51 45 27H34Z" ${W}/>`, 1],
+  ['Corona', `<path d="M12 22 22 31 32 14 42 31 52 22 48 45H16Z" fill="#ffd56b" stroke="#171a4a" stroke-width="2.5" stroke-linejoin="round"/><rect x="16" y="48" width="32" height="6" rx="2" fill="#ffd56b" stroke="#171a4a" stroke-width="2"/>`, 2]
 ];
+const owner = () => me()?.num === 1;
 const svg = (name, c1, c2) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="19" fill="url(#g)"/>${(ICONS.find(i => i[0] === name) || ICONS[0])[1]}</svg>`);
 const colors = () => ['--a', '--b'].map(v => getComputedStyle(document.body).getPropertyValue(v).trim());
 
@@ -54,6 +66,7 @@ function apply() {
     if (!THEMES.some(x => !x[5] && x[0] === t[0])) t = THEMES[0];
     if (!ICONS.some(x => !x[2] && x[0] === i)) i = 'Brújula';
   }
+  if (i === 'Corona' && !owner()) i = 'Brújula';
   theme(t); icon(i);
 }
 
@@ -73,16 +86,16 @@ const VIEWS = {
     const pick = (locked, fn) => () => locked && !premium() ? show('cuenta') : (fn(), apply());
     title('Temas');
     panel.append(el('div', { className: 'grid' }, ...THEMES.map(t => {
-      const b = btn(t[0] + (t[5] ? ' ★' : ''), pick(t[5], () => put('theme', t)));
+      const b = btn(t[0], pick(t[5], () => put('theme', t)));
       b.style.background = `linear-gradient(135deg,${t[3]},${t[4]})`; return b;
     })));
     title('Icono');
-    panel.append(el('div', { className: 'grid' }, ...ICONS.map(([name, , p]) => {
+    panel.append(el('div', { className: 'grid' }, ...ICONS.filter(x => x[2] !== 2 || owner()).map(([name, , p]) => {
       const x = btn('', pick(p, () => put('icon', name)));
-      x.append(el('img', { src: svg(name, ...colors()), width: 44, alt: '' }), el('div', { textContent: name + (p ? ' ★' : '') }));
+      x.append(el('img', { src: svg(name, ...colors()), width: 44, alt: '' }), el('div', { textContent: name + (p === 2 ? ' (Owner)' : '') }));
       return x;
     })));
-    title('Tu propio tema ★');
+    title('Tu propio tema');
     const a = el('input', { type: 'color', value: '#8b6cff' }), b = el('input', { type: 'color', value: '#ff5fb0' });
     panel.append(el('div', { className: 'row' }, a, b, btn('Aplicar', pick(1, () => put('theme', ['Propio', '#0d0d18', '#232338', a.value, b.value, 1])))));
   },
@@ -124,7 +137,8 @@ const VIEWS = {
     const u = me(), name = get('session', '');
     if (!u) return panel.append(el('p', { textContent: 'Entra en tu cuenta para chatear.' }), btn('Ir a mi cuenta', () => show('cuenta')));
     const list = el('div', { id: 'msgs' }, ...get('chat', []).map(m => el('div', {},
-      el('img', { src: svg(m.icon, ...colors()), width: 20, alt: '' }), ' ', el('b', { textContent: m.code ? `${m.user} (${m.code})` : m.user }), m.premium ? el('span', { className: 'badge', textContent: '★ Premium' }) : '',
+      el('img', { src: svg(m.icon, ...colors()), width: 20, alt: '' }), ' ', el('b', { textContent: m.code ? `${m.user} (${m.code})` : m.user }), m.code === '1EX' ? el('span', { className: 'badge', textContent: 'Owner' }) : '',
+      m.premium ? el('span', { className: 'badge', textContent: '★ Premium' }) : '',
       el('div', { textContent: m.text }))));
     const input = el('input', { placeholder: 'Escribe un mensaje', maxLength: 300 });
     input.onkeydown = e => {
